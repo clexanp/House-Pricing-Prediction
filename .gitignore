@@ -1,0 +1,38 @@
+# .gitignore ini fungsinya memberi tahu git file apa saja yang tidak
+# usah di upload ke github karena ukuran file nya terlalu besar
+
+# File Virtual Environment 
+venv/
+env/
+.env/
+
+# File Hasil Kompilasi Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# File Model Hasil Training 
+models/*.pkl
+models/*.joblib
+
+# Dataset CSV 
+data/*.csv
+
+# File Log 
+logs/
+
+# File Data MLflow 
+mlruns/
+
+# File IDE
+.vscode/
+.idea/
+
+# File Sistem Windows
+Thumbs.db
+Desktop.ini
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+notebooks/output_grafik/

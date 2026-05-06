@@ -1,0 +1,87 @@
+version: "3.8"
+
+services:
+
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: house_price_api
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./mlruns:/app/mlruns
+
+    environment:
+      - PYTHONPATH=/app
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+    networks:
+      - jaringan_mlops
+
+  mlflow:
+    image: python:3.11-slim
+
+    container_name: mlflow_server
+
+    command: >
+      bash -c "pip install mlflow==2.10.2 --quiet &&
+               mlflow server
+               --host 0.0.0.0
+               --port 5000
+               --backend-store-uri /mlflow/mlruns
+               --default-artifact-root /mlflow/artifacts"
+
+    ports:
+      - "5000:5000"
+
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+      - mlflow_artifacts:/mlflow/artifacts
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+    networks:
+      - jaringan_mlops
+
+volumes:
+  mlflow_artifacts:
+    name: house_price_mlflow_artifacts
+
+networks:
+  jaringan_mlops:
+    name: house_price_network
+    driver: bridge

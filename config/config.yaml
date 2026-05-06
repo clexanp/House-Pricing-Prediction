@@ -1,0 +1,64 @@
+# Proses konfigurasi config.yaml untuk kebutuhan projek tugas 
+# house prediction
+
+data:
+  # File dataset sumbernya dari Kaggle
+  raw_path: "data/train.csv"
+
+  # File penyimpanan data setelah dataset dibersihkan
+  processed_path: "data/processed_train.csv"
+
+  # Persentase data yang dipake buat pengujian model sebesar 20%
+  ukuran_test: 0.2
+
+  # Setting random state biar hasil split datanya selalu sama pas di run
+  random_state: 42
+
+model: 
+  nama: "XGBoostRegressor"
+
+  # Proses pembuatan decision tree  
+  n_estimators: 300
+
+  # Proses set learning rate untuk mengukur seberapa cepat model belajar
+  learning_rate: 0.05
+
+  # Max depth di setiap decision tree
+  max_depth: 6
+
+  # Proses pencegahan overfitting dengan memberikan subsample fitur di 
+  # setiap decision tree
+  colsample_bytree: 0.8
+
+  # Subsample baris data di setiap decision tree
+  subsample: 0.8
+
+  min_child_weight: 3
+
+  random_state: 42
+
+mlflow:
+  nama_eksperimen: "house_price_prediction"
+
+  # Tempat penyimpan data eksperimen dari MLflow
+  tracking_uri: "mlruns"
+
+  nama_run: "xgboost_baseline"
+
+logging:
+  level: "INFO"
+
+  # Folder tempat menyimpan log file
+  log_dir: "logs"
+
+  # Nama file dari file log utama
+  log_file: "pipeline.log"
+
+api:
+  # Alamat host dari FastAPI ketika dijalankan
+  host: "0.0.0.0"
+
+  # Port yang dipake FastAPI
+  port: 8000
+
+  workers: 1
